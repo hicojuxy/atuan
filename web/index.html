@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>阿团 · 个人工作台</title>
+    <link rel="icon" href="cat.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div id="mask"></div>
+    <aside id="rail">
+      <button id="brand" data-go="home">
+        <img src="cat.svg" alt="" />
+        <div>阿团<small>个人工作台</small></div>
+      </button>
+      <button class="primary new" id="new">
+        <i data-icon="plus"></i>新对话<span>⌘</span>
+      </button>
+      <nav id="nav"></nav>
+      <div class="recent">最近对话</div>
+      <div id="threads"></div>
+      <button id="me">
+        <span class="avatar">A</span
+        ><span>我的空间<small>本机工作区</small></span
+        ><i data-icon="settings"></i>
+      </button>
+    </aside>
+    <main>
+      <header>
+        <button id="menu" aria-label="打开菜单"><i data-icon="menu"></i></button
+        ><b id="crumb">今天</b><span class="sep">/</span><span id="date"></span>
+        <div class="spacer"></div>
+        <button id="refresh" title="刷新项目" aria-label="刷新项目">
+          <i data-icon="refresh"></i></button
+        ><button id="status"><em></em><span>本机运行</span></button>
+      </header>
+      <div id="page">
+        <section><h2>正在读取工作台…</h2></section>
+      </div>
+    </main>
+    <template id="composer"
+      ><form class="composer">
+        <textarea
+          maxlength="3000"
+          rows="2"
+          placeholder="问阿团，或者说「明天提醒我检查发布清单」"
+          aria-label="输入问题"
+        ></textarea>
+        <div class="row">
+          <label class="pick"
+            ><i data-icon="folder"></i
+            ><select name="project" aria-label="对话项目"></select
+          ></label>
+          <label class="pick"
+            ><i data-icon="spark"></i
+            ><select name="mode" aria-label="工作模式">
+              <option value="auto">智能选择</option>
+              <option value="deep">模型整理</option>
+              <option value="fast">仅本地工具</option>
+            </select></label
+          >
+          <span class="spacer"></span><small class="hint">Enter 发送</small>
+          <button class="primary send" aria-label="发送消息" title="发送消息">
+            <i data-icon="up"></i>
+          </button>
+        </div></form
+    ></template>
+    <dialog id="modal"></dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

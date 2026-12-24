@@ -1,0 +1,15 @@
+[
+  {
+    "id": "atuan",
+    "name": "阿团",
+    "aliases": [
+      "Atuan",
+      "工作台"
+    ],
+    "folder": ".",
+    "description": "本地工作助手",
+    "documents": [
+      "README.md"
+    ]
+  }
+]
