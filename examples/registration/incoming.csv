@@ -1,0 +1,17 @@
+line,ref,via,pid,alias,unit
+1,E01,A,P01,Cedar,LA
+2,E02,B,P01,Cedar,LA
+3,E02,B,P01,Cedar,LA
+4,E03,A,P02,Sable,RE
+5,E04,B,P03,Mint,BI
+6,E05,A,P04,Mint,BI
+7,E06,A,P05,Juniper,FN
+8,E07,B,P05,Juniper,FN
+9,E08,B,P06,Cloud,RE
+10,E09,A,P06,Cloud,FN
+11,E10,B,,Tide,OP
+12,E11,A,P99,Petal,FN
+13,E12,B,P02,Sable,
+14,E13,A,P01,Cedar,LA
+15,E14,B,P09,Finch,OP
+16,E14,B,P08,Petal,FN
