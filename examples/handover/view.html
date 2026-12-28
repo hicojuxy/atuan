@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>巡检交接簿 · 阿团</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f3f5f2;
+        color: #203134;
+        font:
+          15px/1.55 system-ui,
+          'Microsoft YaHei',
+          sans-serif;
+        --ink: #142e2d;
+        --accent: #006554;
+        --muted: #5a6d6b;
+        --rule: #dce4df;
+        --paper: #fff;
+        --shade: #ebf3ed;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      header > div {
+        width: min(1160px, 94vw);
+        margin: 0 auto;
+      }
+      button,
+      select {
+        cursor: pointer;
+        font: inherit;
+        color: inherit;
+        background: white;
+        border: 1px solid #c9d7d0;
+        padding: 7px 12px;
+        border-radius: 6px;
+      }
+      button:hover,
+      select:hover {
+        border-color: #477c70;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #cc8016;
+        outline-offset: 3px;
+      }
+      button[disabled] {
+        cursor: default;
+        opacity: 0.55;
+      }
+      input {
+        width: 17px;
+        height: 17px;
+        accent-color: var(--accent);
+      }
+      label {
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      header {
+        background: var(--ink);
+        color: #f8fffc;
+      }
+      header > div,
+      .flex,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .row,
+      header > div {
+        justify-content: space-between;
+      }
+      header > div {
+        min-height: 58px;
+      }
+      header b {
+        letter-spacing: 0.06em;
+      }
+      .logo {
+        display: inline-grid;
+        width: 27px;
+        aspect-ratio: 1;
+        place-items: center;
+        background: #b7f3c8;
+        color: var(--ink);
+        border-radius: 7px;
+        margin-right: 10px;
+      }
+      .tag {
+        font-size: 13px;
+        color: #c7e3d6;
+      }
+      .light {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 30px;
+        letter-spacing: 0.04em;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      h3 {
+        font-size: 15px;
+      }
+      .head {
+        padding: 24px 0 17px;
+      }
+      .clock {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 9px;
+        background: #e3e9e4;
+      }
+      .clock button {
+        padding: 7px 16px;
+        font-size: 16px;
+        background: transparent;
+        border-color: transparent;
+      }
+      .clock [aria-pressed='true'] {
+        background: var(--ink);
+        color: white;
+        font-weight: 700;
+      }
+      .stats,
+      .paper {
+        background: var(--paper);
+        border: 1px solid var(--rule);
+        border-radius: 11px;
+      }
+      .stats {
+        padding: 16px 20px 13px;
+      }
+      .band {
+        display: flex;
+        height: 7px;
+        overflow: hidden;
+        border-radius: 4px;
+        margin: 8px 0 10px;
+      }
+      .band i + i {
+        border-left: 2px solid white;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+      }
+      .kpi {
+        padding-left: 18px;
+        border-left: 1px solid var(--rule);
+        font-size: 14px;
+      }
+      .kpi:first-child {
+        padding-left: 0;
+        border-left: 0;
+      }
+      .kpi b {
+        display: block;
+        font-size: 30px;
+        color: var(--tone, var(--ink));
+        line-height: 1.22;
+        margin-top: 3px;
+      }
+      .check {
+        --tone: #794696;
+        --bg: #f4eaf8;
+      }
+      .overdue {
+        --tone: #a03828;
+        --bg: #fdeae6;
+      }
+      .active {
+        --tone: #435e86;
+        --bg: #eaf1fa;
+      }
+      .late {
+        --tone: #915b04;
+        --bg: #fff3d6;
+      }
+      .on_time {
+        --tone: #006851;
+        --bg: #def4ea;
+      }
+      .flag {
+        display: inline-block;
+        padding: 3px 8px;
+        font-size: 13px;
+        color: var(--tone);
+        background: var(--bg);
+        border-radius: 5px;
+        font-weight: 600;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 17px;
+        margin: 17px 0;
+      }
+      .paper {
+        padding: 18px 20px;
+        min-width: 0;
+      }
+      .filter {
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .filter .flex {
+        font-size: 13px;
+        gap: 7px;
+      }
+      .filter select {
+        padding: 5px;
+      }
+      table {
+        border-collapse: collapse;
+        text-align: left;
+        width: 100%;
+        white-space: nowrap;
+        font-size: 14px;
+      }
+      th {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted);
+        text-align: left;
+      }
+      td,
+      th {
+        padding: 9px 6px;
+        border-bottom: 1px solid #e6ece8;
+      }
+      td:first-child,
+      th:first-child {
+        padding-left: 9px;
+      }
+      tr:last-child td {
+        border: 0;
+      }
+      .chosen {
+        background: #e4f2ec;
+        box-shadow: inset 3px 0 var(--accent);
+      }
+      .ticket {
+        background: transparent;
+        font-weight: 700;
+        color: var(--accent);
+        padding: 1px 0;
+        border: 0;
+        font-variant-numeric: tabular-nums;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .ledger tbody tr {
+        cursor: pointer;
+      }
+      .ledger tbody tr:hover {
+        background: #f0f7f4;
+      }
+      .ledger tbody tr.chosen:hover {
+        background: #e4f2ec;
+      }
+      #detail {
+        border-top: 4px solid #467e70;
+      }
+      #detail h2 {
+        font-size: 22px;
+      }
+      .prompt {
+        font-size: 14px;
+        background: #f3f6f3;
+        padding: 12px 13px;
+        border-radius: 7px;
+        margin: 12px 0;
+      }
+      .prompt p {
+        margin-top: 3px;
+      }
+      #detail .light {
+        margin: 8px 0;
+      }
+      .source {
+        margin-top: 14px;
+      }
+      .evidence {
+        margin-top: 7px;
+        padding: 9px 10px;
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+      }
+      .evidence b {
+        font-size: 14px;
+      }
+      .evidence .light {
+        display: block;
+        margin: 2px 0 !important;
+      }
+      .evidence em {
+        font-style: normal;
+        font-size: 13px;
+        color: #8d4718;
+      }
+      .pick {
+        border: 1px solid #c4daca;
+        background: #edf7ef;
+        border-radius: 7px;
+        margin-top: 14px;
+        padding: 9px 10px;
+        width: 100%;
+        font-weight: 650;
+        color: #135847;
+      }
+      .primary {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .draft {
+        margin: 0 0 15px;
+      }
+      .draft p {
+        margin-top: 5px;
+      }
+      .draft ul {
+        margin-bottom: 5px;
+        padding-left: 22px;
+      }
+      .draft li {
+        margin-bottom: 5px;
+      }
+      .draft li span {
+        font-family: monospace;
+        font-size: 14px;
+      }
+      .draft li button {
+        font-size: 12px;
+        margin-left: 8px;
+        padding: 1px 7px;
+      }
+      .example {
+        margin: 10px 0 0;
+      }
+      .example button {
+        border: 0;
+        padding: 0;
+        background: none;
+        text-decoration: underline;
+        color: var(--accent);
+        font-size: 14px;
+      }
+      details {
+        background: #e9efea;
+        padding: 12px 16px;
+        border-radius: 9px;
+        margin: 0 0 10px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      details p {
+        font-size: 14px;
+        margin-top: 8px;
+      }
+      footer {
+        padding: 10px 0 26px;
+      }
+      code {
+        font:
+          14px ui-monospace,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 850px) {
+        .cols {
+          grid-template-columns: 1fr;
+        }
+        .head {
+          gap: 15px;
+        }
+        .kpis {
+          grid-template-columns: repeat(3, 1fr);
+          row-gap: 12px;
+        }
+        .kpi:nth-child(4) {
+          border: 0;
+          padding-left: 0;
+        }
+        .paper,
+        .stats {
+          padding: 14px;
+        }
+        .tag {
+          font-size: 12px;
+        }
+        .clock button {
+          padding: 7px 12px;
+        }
+        .kpi b {
+          font-size: 25px;
+        }
+        h1 {
+          font-size: 25px;
+        }
+        .kpi {
+          font-size: 13px;
+          padding-left: 10px;
+        }
+        .filter {
+          gap: 6px;
+        }
+        .ledger th,
+        .ledger td {
+          padding: 9px 4px;
+          font-size: 13px;
+        }
+        .ledger td:first-child {
+          padding-left: 7px;
+        }
+        .flag {
+          font-size: 12px;
+          padding: 3px 5px;
+        }
+        .draft .flex {
+          gap: 6px;
+        }
+        .draft button {
+          font-size: 13px;
+        }
+        .head {
+          padding: 16px 0 12px;
+        }
+      }
+      @media (max-width: 500px) {
+        .ledger .when {
+          display: none;
+        }
+        .tag {
+          max-width: 135px;
+          text-align: right;
+        }
+        header > div {
+          gap: 5px;
+        }
+        .cols {
+          gap: 12px;
+          margin: 12px 0;
+        }
+        .clock {
+          width: 100%;
+        }
+        .clock button {
+          flex: 1;
+        }
+        .stats {
+          padding: 11px;
+        }
+        .ledger td {
+          white-space: normal;
+        }
+        .paper {
+          padding: 13px;
+        }
+        .flag {
+          white-space: nowrap;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        button:not(.ticket),
+        .clock,
+        .filter .flex,
+        .pick,
+        .example {
+          display: none;
+        }
+        .ticket {
+          text-decoration: none;
+        }
+        .paper {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <b><span class="logo">团</span>阿团　/　现场记录</b
+        ><span class="tag">离线练习　·　全部为模拟数据</span>
+      </div>
+    </header>
+    <main>
+      <section class="head row">
+        <div>
+          <h1>巡检交接簿</h1>
+          <p class="light">查看交班当时已收到的记录，选择需要下一班跟进的工单。</p>
+        </div>
+        <div class="flex">
+          <span class="light">交接时点 · 北京时间</span>
+          <div id="clocks" class="clock" role="group" aria-label="交接时点"></div>
+        </div>
+      </section>
+      <section class="stats" aria-label="区域内的全部工单">
+        <div id="kpis" class="kpis"></div>
+        <div id="band" class="band" aria-hidden="true"></div>
+        <div id="context" class="light" aria-live="polite"></div>
+        <div class="example">
+          <button id="story">试试 W102 的迟到回执</button
+          ><span class="light">　对比 15:00 和 16:00 的记录</span>
+        </div>
+      </section>
+      <div class="cols">
+        <section class="paper ledger">
+          <div class="filter row">
+            <h2>工单 <small class="light" id="matches"></small></h2>
+            <div class="flex">
+              <label><input type="checkbox" id="attention" />只看需跟进</label
+              ><select id="area" aria-label="选择区域">
+                <option value="">全部区域</option>
+              </select>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>编号</th>
+                <th>区域</th>
+                <th class="when">最后变更</th>
+                <th>截止</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p id="nothing" class="light" hidden>
+            这个范围内没有需跟进的工单，取消筛选可看全部。
+          </p>
+        </section>
+        <section class="paper" id="detail" tabindex="-1" aria-label="原始回执"></section>
+      </div>
+      <section class="paper draft">
+        <div class="row">
+          <h2 id="dt" aria-live="polite">交接草稿</h2>
+          <div class="flex">
+            <button id="clear">清空草稿</button
+            ><button id="export" class="primary">导出所选项 .md</button>
+          </div>
+        </div>
+        <p class="light" id="dtHint"></p>
+        <ul id="chosen"></ul>
+      </section>
+      <details>
+        <summary>哪些记录计入交接？</summary>
+        <p>
+          只看同一模拟日内，在交接时点之前或恰好此时收到的回执。按事件发生时间决定最新状态。重复传输只保留一份，原始回执仍可展开查看。相同事件编号但内容不同、缺少来源、最后事件并列或工单信息不一致，都先交由人工核对。
+        </p>
+        <p>
+          关闭时间不晚于截止时间即按时完成。截止时仍未关闭，或关闭后又重开且已到期限，均需跟进。待核实的工单单列，暂时不判断是否按时。上方统计随区域变化，“只看需跟进”只筛选明细。切换时点时，三个草稿相互独立。
+        </p>
+        <p>
+          页面只读本文件内的模拟快照。勾选保留在当前标签页内，刷新即清空，导出后可打开 Markdown
+          查看。仓库中的 Python 示例能用临时 SQLite
+          数据库验证写入与回滚，此页面不访问任何数据库、设备或公司系统。
+        </p>
+      </details>
+      <footer class="light">
+        Atuan　/　交接练习　·　Python + SQLite　·　Codex 协助制作，所有工单均为虚构。
+      </footer>
+    </main>
+    <script type="application/json" id="snapshots">
+      __SNAPSHOTS__
+    </script>
+    <script>
+      'use strict';
+      const all = JSON.parse(document.querySelector('#snapshots').textContent);
+      const $ = (s) => document.getElementById(s),
+        node = (tag, txt = '', cls = '') => {
+          const e = document.createElement(tag);
+          e.textContent = txt;
+          if (cls) e.className = cls;
+          return e;
+        };
+      const names = {
+        check: '待核实',
+        overdue: '已到期',
+        active: '未到期',
+        late: '超时完成',
+        on_time: '按时完成',
+      };
+      const states = { OPEN: '创建', CLOSED: '关闭', REOPEN: '重新打开' },
+        order = Object.keys(names);
+      const drafts = all.map(() => new Set());
+      let idx = 1,
+        selected = 'W102';
+      const draft = () => drafts[idx],
+        view = () => all[idx],
+        scope = () =>
+          view().tickets.filter((t) => !$('area').value || t.area === $('area').value);
+      const find = (id) => view().tickets.find((t) => t.ticket === id);
+      function choose(id, focus = false) {
+        selected = id;
+        draw();
+        if (focus && matchMedia('(max-width:850px)').matches) $('detail').focus();
+      }
+      function readers(t) {
+        return t.rows.map((r) => r.event + ' / ' + (r.source || '未填')).join('，');
+      }
+      function showStats(data) {
+        const counts = order.map((k) => data.filter((t) => t.bucket === k).length);
+        $('kpis').replaceChildren();
+        $('band').replaceChildren();
+        function KPI(title, n, k) {
+          const e = node('div', title, 'kpi ' + k);
+          e.append(node('b', String(n)));
+          $('kpis').append(e);
+        }
+        KPI('工单总数', data.length, '');
+        order.forEach((k, i) => {
+          KPI(names[k], counts[i], k);
+          if (counts[i]) {
+            const bar = node('i', '', k);
+            bar.style.flex = counts[i];
+            bar.style.background = 'var(--tone)';
+            $('band').append(bar);
+          }
+        });
+        const total = (k) => data.reduce((n, t) => n + t[k], 0);
+        $('context').textContent =
+          view().cut +
+          ' 前（含）共收到 ' +
+          total('receipts') +
+          ' 条回执，其中重复 ' +
+          total('repeats') +
+          ' 条。' +
+          (counts[0] + counts[1]) +
+          ' 张工单需要核实或跟进。';
+      }
+      function showDetail(t) {
+        const d = $('detail');
+        d.replaceChildren();
+        if (!t) {
+          d.append(
+            node('h2', '没有匹配工单'),
+            node('p', '换个区域，或取消“只看需跟进”。', 'light'),
+          );
+          return;
+        }
+        const title = node('div', '', 'row');
+        title.append(
+          node('h2', t.ticket + ' · ' + t.area),
+          node('span', names[t.bucket], 'flag ' + t.bucket),
+        );
+        d.append(title);
+        const intro = node('div', '', 'prompt');
+        intro.append(
+          node(
+            'b',
+            t.suggestion ||
+              {
+                active: '还没到期，暂不转交',
+                late: '截止后已收到完成记录',
+                on_time: '在截止时间内完成',
+              }[t.bucket],
+          ),
+        );
+        const last = t.rows.at(-1);
+        let note = '截止 ' + (t.due || '待核实') + '，最新变更发生在 ' + t.changed + '。';
+        if (t.state === 'REOPEN') note += ' 先前的关闭已被重开记录覆盖。';
+        if (t.repeats) note += ' 有 ' + t.repeats + ' 条重复上报，统计只算一次。';
+        if (t.state && last.happened < t.changed)
+          note += ' 最近收到的回执发生得更早，不应覆盖后续状态。';
+        if (t.ticket === 'W102' && t.state === 'CLOSED')
+          note += ' 完成记录在 ' + last.received + ' 才上报。较早时点的交接簿看不到这条回执。';
+        if (t.ticket === 'W102' && t.bucket === 'overdue')
+          note += ' 此时尚未收到完成记录。切换至 16:00 再看。';
+        intro.append(node('p', note));
+        d.append(intro);
+        d.append(node('h3', '原始回执 · 按接收顺序'));
+        const used = new Set();
+        for (const r of t.rows) {
+          const block = node('div', '', 'evidence'),
+            line = node('div', '', 'row');
+          line.append(
+            node('b', r.event + '　' + states[r.state]),
+            node(
+              'span',
+              r.source ? '来源 ' + r.source : '缺少来源',
+              r.source ? 'light' : 'flag overdue',
+            ),
+          );
+          block.append(line);
+          block.append(
+            node(
+              'span',
+              '发生 ' + r.happened + '　收到 ' + r.received + '　截止 ' + r.due,
+              'light',
+            ),
+          );
+          const key = JSON.stringify([r.event, r.state, r.happened, r.area, r.due, r.source]);
+          if (used.has(key)) block.append(node('em', '重复传输，保留原回执供核对。'));
+          else if (
+            t.issue === 'conflict' &&
+            t.rows.filter((a) => a.event === r.event).length > 1
+          )
+            block.append(node('em', '同一事件出现不同内容。'));
+          used.add(key);
+          d.append(block);
+        }
+        if (t.suggestion) {
+          const l = node('label', '', 'pick'),
+            input = node('input');
+          input.type = 'checkbox';
+          input.checked = draft().has(t.ticket);
+          input.id = 'pick';
+          input.onchange = () => {
+            input.checked ? draft().add(t.ticket) : draft().delete(t.ticket);
+            updateDraft();
+          };
+          l.append(input, node('span', '把 ' + t.ticket + ' 加入本次交接草稿'));
+          d.append(l);
+        } else d.append(node('p', '当前无需跟进，不能加入草稿。', 'light'));
+      }
+      function updateDraft() {
+        const list = $('chosen');
+        list.replaceChildren();
+        $('dt').textContent = view().cut + ' 交接草稿 · ' + draft().size + ' 项';
+        $('dtHint').textContent = draft().size
+          ? '请逐条核对。切换区域不会清除已选项，导出包含本时点所有已选工单。'
+          : '在工单详情里勾选要转交的事项。仅供演练，不会提交到业务系统。';
+        for (const id of draft()) {
+          const t = find(id),
+            li = node('li'),
+            btn = node('button', '移除');
+          btn.setAttribute('aria-label', '移除 ' + id);
+          btn.onclick = () => {
+            draft().delete(id);
+            draw();
+          };
+          li.append(
+            node('span', id + ' · '),
+            document.createTextNode(t.area + '　' + t.suggestion),
+            btn,
+          );
+          list.append(li);
+        }
+        $('export').disabled = $('clear').disabled = !draft().size;
+      }
+      function draw() {
+        [...$('clocks').children].forEach((b, i) =>
+          b.setAttribute('aria-pressed', String(i === idx)),
+        );
+        const data = scope();
+        showStats(data);
+        const filtered = data
+          .filter((t) => !$('attention').checked || t.suggestion)
+          .sort(
+            (a, b) =>
+              order.indexOf(a.bucket) - order.indexOf(b.bucket) ||
+              a.ticket.localeCompare(b.ticket),
+          );
+        if (!filtered.find((t) => t.ticket === selected)) selected = filtered[0]?.ticket;
+        $('matches').textContent = filtered.length + ' / ' + data.length;
+        $('nothing').hidden = filtered.length > 0;
+        $('rows').replaceChildren();
+        for (const t of filtered) {
+          const tr = node('tr', '', t.ticket === selected ? 'chosen' : '');
+          const link = node('button', t.ticket, 'ticket');
+          link.setAttribute('aria-pressed', String(t.ticket === selected));
+          link.setAttribute('aria-controls', 'detail');
+          const c = node('td');
+          c.append(link);
+          const status = node('td');
+          status.append(node('span', names[t.bucket], 'flag ' + t.bucket));
+          tr.append(
+            c,
+            node('td', t.area),
+            node('td', t.changed, 'when'),
+            node('td', t.due || '—'),
+            status,
+          );
+          tr.onclick = () => {
+            choose(t.ticket, true);
+            if (!matchMedia('(max-width:850px)').matches)
+              document
+                .querySelector('button.ticket[aria-pressed=true]')
+                .focus({ preventScroll: true });
+          };
+          $('rows').append(tr);
+        }
+        showDetail(find(selected));
+        updateDraft();
+      }
+      all.forEach((s, i) => {
+        const b = node('button', s.cut);
+        b.onclick = () => {
+          idx = i;
+          draw();
+        };
+        $('clocks').append(b);
+      });
+      for (const a of new Set(all.flatMap((s) => s.tickets.map((t) => t.area))))
+        $('area').append(new Option(a, a));
+      $('area').onchange = draw;
+      $('attention').onchange = draw;
+      $('story').onclick = () => {
+        idx = selected === 'W102' && idx === 1 ? 2 : 1;
+        $('area').value = '';
+        $('attention').checked = false;
+        choose('W102', true);
+      };
+      $('clear').onclick = () => {
+        draft().clear();
+        draw();
+      };
+      $('export').onclick = () => {
+        const lines = [
+          '# 模拟交接 · ' + view().cut,
+          '',
+          '仅供离线练习。以下记录不产生任何实际工单操作。',
+          '',
+        ];
+        for (const id of draft()) {
+          const t = find(id);
+          lines.push(
+            '## ' + id + ' · ' + t.area,
+            '',
+            t.suggestion,
+            '',
+            '- 状态为' + names[t.bucket] + '，截止时间 ' + (t.due || '待核实'),
+            '- 事件 / 来源　' + readers(t),
+            '',
+          );
+        }
+        const url = URL.createObjectURL(
+          new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' }),
+        );
+        const a = node('a');
+        a.href = url;
+        a.download = 'handover-' + view().cut.replace(':', '') + '.md';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+      };
+      draw();
+    </script>
+  </body>
+</html>

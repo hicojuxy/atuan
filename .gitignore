@@ -3,6 +3,7 @@
 /.cache/
 /private/
 /logs/
+/handover.html
 *local.json
 projects.json
 .env
