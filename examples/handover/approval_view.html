@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>阿团 · 待办确认测试</title>
+<style>
+*{box-sizing:border-box}
+:root{--k:#102f36;--mute:#435f63;--paper:#f5f5ef;--teal:#075b55;--rule:#d2ddda;--sky:#d9f1e9}
+body{margin:0;color:var(--k);background:var(--paper);font:16px/1.62 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1040px;margin:auto;padding:20px clamp(14px,4vw,40px) 44px}
+header,.top,.stats,.ledger,.chips{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #a6bbb6;padding-bottom:14px;font-size:14px}
+header b,.mono,.status{letter-spacing:.06em;font:600 13px/1.5 ui-monospace,Consolas,monospace}
+button,label{font:inherit;cursor:pointer}button{background:#fff;border:1px solid var(--rule);border-radius:9px;padding:9px 13px;color:inherit}
+button:hover,label:has(input):hover{border-color:var(--teal)}
+:focus-visible{outline:3px solid #bb6305;outline-offset:3px}
+h1{font-size:clamp(29px,4.7vw,46px);line-height:1.22;letter-spacing:-.03em;margin:30px 0 12px;text-wrap:balance}
+h2,legend{font-size:18px;line-height:1.4;font-weight:730;margin:0 0 11px}
+p{margin:8px 0 14px;color:var(--mute);max-width:85ch;text-wrap:pretty}
+.grid{display:grid;grid-template-columns:1fr 1.13fr;gap:18px;margin:23px 0}
+.box{background:#fff;border:1px solid var(--rule);border-radius:18px;padding:clamp(16px,2vw,25px);min-width:0}
+fieldset{min-width:0;padding:0;margin:0 0 20px;border:0}
+.choose{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--rule);border-radius:10px;margin:6px 0}
+input{accent-color:var(--teal);flex-shrink:0;width:18px;height:18px;margin:2px}
+.choose:has(:checked){background:#eef9f3;border-color:#7bada1}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.chips button{padding:9px 3px;font-size:15px}
+button[aria-pressed="true"]{color:white;border-color:var(--teal);background:var(--teal)}
+.detail{background:#123d40;color:white;display:flex;flex-direction:column}
+.detail p{color:#daebe6}
+.status{background:#c8f1d9;color:#12493d;padding:5px 10px;border-radius:22px}
+.pending .status{background:#ffe5b9;color:#694111}
+.big{font-size:62px;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.stats{justify-content:flex-start;margin:22px 0 4px;align-items:baseline}
+.ledger{justify-content:flex-start;margin:10px 0}
+.ledger span{padding:5px 11px;border:1px solid #65918d;border-radius:7px}
+.detail hr{width:100%;border:0;border-top:1px solid #497674;margin:16px 0}
+.detail strong{font-size:17px}
+.foot{font-size:14px;color:var(--mute)}
+summary{cursor:pointer;font-weight:680}
+details{margin:15px 0}
+pre{font:13px/1.63 ui-monospace,monospace;padding:12px;border-radius:10px;background:#eaf0ed;white-space:pre-wrap;overflow-wrap:anywhere}
+code{font-size:.94em}
+@media(max-width:730px){.grid{grid-template-columns:1fr}.chips button{font-size:14px}h1{margin-top:23px}body{font-size:15px}.grid{margin:14px 0}.big{font-size:48px}header b{font-size:12px}}
+</style>
+<main>
+<header><b>ATUAN &nbsp; / &nbsp; SQLITE &nbsp; / &nbsp; 15:00</b><button id="language" type="button">English</button></header>
+<h1 id="heading"></h1>
+<p id="intro"></p>
+<div class="grid">
+<div class="box">
+<fieldset><legend id="selectLegend"></legend><div id="tickets"></div></fieldset>
+<fieldset><legend id="chooseLegend"></legend><div class="chips" id="buttons"></div></fieldset>
+<div class="foot" id="tip"></div>
+</div>
+<article id="result" class="box detail" aria-live="polite" aria-atomic="true">
+<div class="top"><span id="output"></span><span class="status" id="status"></span></div>
+<div class="stats"><b class="big" id="n"></b><span id="unit"></span></div>
+<div id="ledger" class="ledger"></div><hr>
+<strong id="outcome"></strong><p id="why"></p>
+</article>
+</div>
+<details class="box"><summary id="more"></summary><p id="method"></p><pre id="raw"></pre></details>
+<p class="foot" id="credits"></p>
+</main>
+<script type="application/json" id="data">__APPROVAL_DATA__</script>
+<script>
+const el=id=>document.getElementById(id)
+const data=JSON.parse(el('data').textContent)
+const labels={
+ zh:{heading:'连点两次会多一条吗？',intro:'交班时，助手列出了三条建议。选好要跟进的工单，再看哪些会写入清单。',selectLegend:'先选要跟进的工单',chooseLegend:'怎样提交这批待办？',output:'实际写入结果',unit:'条新待办',more:'查看原始记录和复现方法',method:'勾选组合共 8 种，各测试 4 种提交方式。每次用空的临时数据库执行，再读取提议状态和实际写入的标题。并发用例只有两个本机线程，共用一条提议。返回值按文字排序，顺序不能用于判断谁先到。',credits:'32 组案例均来自本地 Python 和 SQLite 测试。页面切换已保存的结果，不会连接工作区或写入真实数据。工单均为虚构，代码及测试由 Codex 协助完成。'},
+ en:{heading:'What happens if I confirm twice?',intro:'A handover assistant suggests three tasks. Select the ones you want, then choose how to submit them. Check what the database actually kept.',selectLegend:'Choose follow-ups',chooseLegend:'How should the batch be sent?',output:'Database readback',unit:'new tasks',more:'Raw results and reproduction',method:'Eight selections were tested with four submission modes. Each case starts with an empty temporary database. The test reads the proposal status and saved titles after the calls finish. The race uses two local threads and a single proposal. Return values are sorted for display and do not indicate arrival order.',credits:'All 32 cases were run locally with Python and SQLite. This page shows recorded results and does not access your workspace. All tickets are fictional. Code and tests were prepared with assistance from Codex.'}
+}
+const modes=['once','twice','race','invalid']
+let lang='zh', mask=1, mode='race'
+const tr=(zh,en)=>lang==='zh'?zh:en
+function render(){
+ const r=data.cases.find(a=>a.mask===mask && a.mode===mode)
+ const accepted=r.status==='accepted'
+ const ids=r.titles.map(a=>a.split(' ')[0])
+ el('result').classList.toggle('pending',!accepted)
+ el('n').textContent=ids.length
+ el('unit').textContent=tr('条新待办',ids.length===1?'new task':'new tasks')
+ el('ledger').replaceChildren(...ids.map(v=>{const s=document.createElement('span');s.textContent=v;s.className='mono';return s}))
+ el('status').textContent=accepted?tr('已确认','Accepted'):tr('待确认','Pending')
+ const options=tr(['确认一次','连续点两次','两次同时提交','最后一条缺标题'],['Once','Double click','Two at once','Missing title'])
+ Array.from(el('buttons').children).forEach((b,i)=>{b.textContent=options[i];b.setAttribute('aria-pressed',modes[i]===mode)})
+ el('tip').textContent=tr('想试试回滚？选两条，点“最后一条缺标题”，看第一条是否也被撤销。','To try a rollback, select two tickets and choose “Missing title”. Check whether the first write survives.')
+ let title,detail
+ if(!mask){
+  title=tr('空清单不会提交','Empty selection rejected')
+  detail=tr('没有勾选工单，程序拒绝写入，原提议还可以重新选择。','The proposal remains open. Pick at least one task to submit it.')
+ }else if(r.invalid){
+  const count=(mask.toString(2).match(/1/g)||[]).length
+  title=count===1?tr('这一条未通过检查','Validation failed'):tr('整批回滚','The batch rolled back')
+  detail=tr(r.invalid+' 缺少标题。'+(count>1?'它前面的 '+(count-1)+' 条也没有保留。':'')+'原提议仍处于待确认状态。',r.invalid+' had a blank title. '+(count>1?'All earlier writes in the batch were rolled back. ':'')+'The proposal remains pending.')
+ }else if(mode==='once'){
+  title=tr('只写入已勾选的项目','Only the selected tasks were saved')
+  detail=tr('这些编号来自写入后重新查询的结果。未选中的工单没有生成待办。','All saved titles were read back from SQLite. Source tickets were left untouched.')
+ }else{
+  title=tr('一批只生效一次','Only one commit succeeded')
+  detail=mode==='race'?tr('两个线程同时确认同一条提议。先获得写锁的线程提交后，另一个发现这批待办已经处理过，便不会再写入。','Two threads confirmed the same proposal. The first transaction committed. The other read the updated status and stopped.'):tr('第二次请求读到已确认的状态，被拒绝。清单里的每一项都只出现了一次。','The second request was rejected because the proposal was already accepted. Each selected task appears once.')
+ }
+ el('outcome').textContent=title
+ el('why').textContent=detail
+ el('raw').textContent='python examples/handover/approval_matrix.py --html approvals.html\n\n'+JSON.stringify(r,null,2)
+}
+function localize(){
+ document.documentElement.lang=tr('zh-CN','en')
+ document.title=tr('阿团 · 待办确认测试','Atuan · Approval tests')
+ el('language').textContent=tr('English','中文')
+ for(const [key,v]of Object.entries(labels[lang]))el(key).textContent=v
+ const descriptions=tr(['核对完成记录','跟进重开进度','补录凭据来源'],['Check closure','Review reopening','Find source ID'])
+ Array.from(el('tickets').children).forEach((t,i)=>t.lastChild.textContent=descriptions[i])
+ render()
+}
+data.tickets.forEach((code,i)=>{
+ const label=document.createElement('label'),box=document.createElement('input'),name=document.createElement('b'),text=document.createElement('span')
+ label.className='choose';name.className='mono';name.textContent=code;box.type='checkbox';box.checked=!!(mask&1<<i)
+ box.onchange=()=>{mask=box.checked?mask|1<<i:mask&~(1<<i);render()}
+ label.append(box,name,text);el('tickets').append(label)
+})
+modes.forEach(m=>{const b=document.createElement('button');b.type='button';b.onclick=()=>{mode=m;render()};el('buttons').append(b)})
+el('language').onclick=()=>{lang=tr('en','zh');localize()}
+localize()
+</script>
+</html>
